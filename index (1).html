@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COGS Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F4F6F9;--s1:#fff;--s2:#F0F2F5;--s3:#E8EBF0;--bdr:#DDE1E8;--accent:#0F7A6B;--accentBg:#E6F5F2;--green:#0D9668;--greenBg:#E5F7EF;--amber:#B7791F;--amberBg:#FEF5E0;--red:#C53030;--redBg:#FDE8E8;--purple:#6B46C1;--purpleBg:#F0EBFA;--blue:#2B6CB0;--blueBg:#E8F0FE;--t1:#1A202C;--t2:#4A5568;--t3:#A0AEC0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);font-size:13px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--s2)}::-webkit-scrollbar-thumb{background:var(--t3);border-radius:3px}
+.header{background:var(--s1);border-bottom:1px solid var(--bdr);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#2C7A7B);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.tabs{display:flex;gap:3px;background:var(--s2);padding:3px;border-radius:10px;flex-wrap:wrap}
+.tab{padding:9px 15px;border-radius:7px;border:none;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;background:transparent;color:var(--t2);transition:all .2s;white-space:nowrap}
+.tab.active{background:var(--accent);color:#fff}
+.main{padding:16px 24px;max-width:1440px;margin:0 auto}
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{display:flex;align-items:center;gap:10px}
+.ki{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.kl{font-size:9px;color:var(--t3);font-weight:600;letter-spacing:.8px;text-transform:uppercase}
+.kv{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;line-height:1.2}
+.ks{font-size:10px;color:var(--t2)}
+.badge{display:inline-flex;padding:2px 8px;border-radius:16px;font-size:9px;font-weight:700}
+.ba{background:var(--accentBg);color:var(--accent)}.bg{background:var(--greenBg);color:var(--green)}
+.br{background:var(--redBg);color:var(--red)}.bw{background:var(--amberBg);color:var(--amber)}
+.bp{background:var(--purpleBg);color:var(--purple)}
+.mono{font-family:'JetBrains Mono',monospace}
+.title{font-size:14px;font-weight:700;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:7px 8px;text-align:left;font-weight:600;color:var(--t3);font-size:9px;letter-spacing:.7px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;border-bottom:2px solid var(--bdr)}
+td{padding:8px;border-bottom:1px solid var(--bdr)}
+tr:hover td{background:var(--s2)}
+.btn{padding:8px 16px;border-radius:7px;border:1px solid var(--bdr);background:var(--s1);color:var(--t2);font-weight:600;font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn:hover{border-color:var(--accent)}.bp1{background:var(--accent);color:#fff;border:none}.bp1:hover{background:#0a6558}
+.bd1{background:var(--red);color:#fff;border:none}
+.bs{padding:5px 12px;font-size:10px}
+.rb{padding:6px 12px;border-radius:7px;border:1px solid var(--bdr);background:var(--s1);color:var(--t2);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.rb.active{border-color:var(--accent);background:var(--accentBg);color:var(--accent)}
+.rc{cursor:pointer;transition:all .2s}.rc:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(15,122,107,.08)}
+.ed{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;padding:2px 5px;border-radius:5px;border:1px dashed rgba(15,122,107,.3);transition:all .15s}
+.ed:hover{background:var(--accentBg)}
+input.ei{width:68px;padding:3px 5px;border-radius:5px;border:2px solid var(--accent);background:var(--s1);color:var(--t1);font-family:'JetBrains Mono',monospace;font-size:11px;outline:none}
+.sec{display:none}.sec.active{display:block}
+.mb{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+.md{background:var(--s1);border-radius:16px;padding:24px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.15);border:1px solid var(--bdr)}
+.ms{width:500px}.ml{width:680px}
+.fi{width:100%;padding:8px 12px;border-radius:7px;border:1px solid var(--bdr);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit;outline:none;box-sizing:border-box}
+.fs{padding:8px 12px;border-radius:7px;border:1px solid var(--bdr);background:var(--s2);color:var(--t1);font-size:12px;font-family:inherit;outline:none;cursor:pointer;width:100%}
+.fl{font-size:10px;font-weight:600;color:var(--t3);margin:10px 0 4px;letter-spacing:.5px;text-transform:uppercase}
+.ai{background:none;border:none;cursor:pointer;font-size:13px;padding:2px;opacity:.7}.ai:hover{opacity:1}
+.hidden{display:none!important}
+.ib{padding:8px 12px;border-radius:8px;background:var(--accentBg);font-size:11px;color:var(--accent);margin-bottom:10px}
+.chip{font-size:10px;padding:3px 8px;border-radius:6px;cursor:pointer;border:1px solid var(--bdr);background:var(--s3);color:var(--t3);display:inline-block;margin:2px;transition:all .15s}
+.chip.active{background:var(--accentBg);color:var(--accent);border-color:rgba(15,122,107,.3);font-weight:700}
+.ss{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:4px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.saving{animation:pulse 1s infinite}
+</style>
+</head>
+<body>
+
+<!-- INGREDIENT MODAL -->
+<div class="mb hidden" id="iM" onclick="cIM()"><div class="md ms" onclick="event.stopPropagation()">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span style="font-size:17px;font-weight:700" id="iMT">Add Ingredient</span><button onclick="cIM()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--t3)">&#10005;</button></div>
+<div><div class="fl">Ingredient Name</div><input class="fi" id="iN"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><div class="fl">Category</div><select class="fs" id="iC"><option>Fresh</option><option>Dairy</option><option>Spices</option><option>Grains</option><option>Nuts</option><option>Herbs</option><option>Dry Fruits</option><option>Dehydrated</option></select></div>
+<div><div class="fl">Alert Threshold (0=off)</div><input class="fi" id="iTh" type="number" value="0"></div>
+</div>
+<div class="fl">Vendors &amp; Pricing</div><div id="iVR"></div><button class="btn bs" onclick="aIVR()" style="margin-top:6px">+ Add Vendor</button>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="cIM()">Cancel</button><button class="btn bp1" onclick="sI()" id="iSB">Add</button></div>
+</div></div>
+
+<!-- RECIPE MODAL -->
+<div class="mb hidden" id="rM" onclick="cRM()"><div class="md ml" onclick="event.stopPropagation()">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span style="font-size:17px;font-weight:700" id="rMT">Add Recipe</span><button onclick="cRM()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--t3)">&#10005;</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+<div><div class="fl">Recipe Name</div><input class="fi" id="rN"></div>
+<div><div class="fl">Batch Size</div><input class="fi" id="rB" placeholder="e.g. 10 kg"></div>
+<div><div class="fl">Intermediate (Ing ID, 0=no)</div><input class="fi" id="rInt" type="number" value="0"></div>
+</div>
+<div class="fl">Ingredients</div><div id="rIR" style="max-height:260px;overflow-y:auto;border:1px solid var(--bdr);border-radius:8px;padding:8px;background:var(--s2)"></div>
+<button class="btn bs" onclick="aRIR()" style="margin-top:6px">+ Add Ingredient</button>
+<div id="rEst" class="hidden" style="margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--accentBg);display:flex;justify-content:space-between"><span style="font-weight:600;color:var(--accent)">Estimated Batch COGS:</span><span class="mono" style="font-weight:700;color:var(--accent);font-size:15px" id="rEV"></span></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" onclick="cRM()">Cancel</button><button class="btn bp1" onclick="sR()" id="rSB">Add</button></div>
+</div></div>
+
+<div class="header">
+<div style="display:flex;align-items:center;gap:10px"><div class="logo">C&#8377;</div><div><div style="font-weight:700;font-size:15px">COGS Command Center</div><div style="font-size:10px;color:var(--t3)" id="hSub">Loading...</div></div></div>
+<div style="display:flex;gap:6px;align-items:center"><span id="saveStatus" class="ss" style="color:var(--t3)">Loading...</span><button class="btn bs" onclick="resetAll()">Reset</button><a href="/logout" class="btn bs" style="text-decoration:none;display:inline-block">Logout</a></div>
+<div class="tabs">
+<button class="tab active" onclick="sT('overview')">&#128202; Overview</button>
+<button class="tab" onclick="sT('recipes')">&#127859; Recipes</button>
+<button class="tab" onclick="sT('ingredients')">&#129474; Ingredients</button>
+<button class="tab" onclick="sT('vendors')">&#127981; Vendors</button>
+<button class="tab" onclick="sT('alerts')">&#128680; Alerts</button>
+<button class="tab" onclick="sT('history')">&#128197; History</button>
+</div></div>
+
+<div class="main">
+<div class="sec active" id="sec-overview">
+<div class="g4" id="kR" style="margin-bottom:16px"></div>
+<div class="g2" style="margin-bottom:14px">
+<div class="card"><div class="title">Recipe COGS (Final Only)</div><div style="height:360px"><canvas id="cBar"></canvas></div></div>
+<div class="card"><div class="title">COGS Share</div><div style="height:280px"><canvas id="cPie"></canvas></div>
+<div class="card" style="margin-top:12px;padding:14px"><div class="title" style="margin-bottom:8px">By Category</div><div style="height:170px"><canvas id="cCat"></canvas></div></div></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px"><div class="title" style="margin:0">All Recipes</div><button class="btn bp1 bs" onclick="oAR()">+ New Recipe</button></div>
+<div class="g4" id="oCards"></div>
+</div>
+
+<div class="sec" id="sec-recipes">
+<div id="rBtns" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px"></div>
+<div class="g2"><div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<div><div style="font-size:16px;font-weight:800" id="bT"></div><div style="font-size:11px;color:var(--t3)" id="bS"></div></div>
+<div style="text-align:right"><div style="font-size:9px;color:var(--accent);text-transform:uppercase;font-weight:600">Batch COGS</div><div class="mono" style="font-size:22px;font-weight:800;color:var(--accent)" id="bC"></div></div>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>Ingredient</th><th>Cat</th><th>Source</th><th>Qty</th><th>Rate</th><th>Cost</th><th>%</th></tr></thead><tbody id="bBody"></tbody></table></div>
+<div class="ib" style="margin-top:10px">COGS uses <strong>average</strong> of all vendor prices. Intermediate items use <strong>recipe cost/kg</strong>. Changes auto-save.</div>
+</div><div>
+<div class="card"><div class="title">Cost Composition</div><div style="height:210px"><canvas id="cComp"></canvas></div></div>
+<div class="card"><div class="title">Sensitivity (10% rise)</div><div id="sensList"></div></div>
+</div></div></div>
+
+<div class="sec" id="sec-ingredients">
+<div style="display:flex;gap:10px;margin-bottom:14px;align-items:center">
+<input class="fi" id="iSrch" placeholder="Search..." style="flex:1" oninput="renderIng()">
+<span class="badge ba" id="iCount"></span>
+<button class="btn bp1 bs" onclick="oAI()">+ Add</button>
+</div>
+<div class="card"><div style="overflow-x:auto;max-height:560px;overflow-y:auto">
+<table><thead style="position:sticky;top:0;background:var(--s1);z-index:3"><tr><th>#</th><th>Ingredient</th><th>Cat</th><th>Vendors &amp; Prices</th><th>Avg/Recipe</th><th>Threshold</th><th>Used</th><th></th></tr></thead><tbody id="iTB"></tbody></table>
+</div></div></div>
+
+<div class="sec" id="sec-vendors">
+<div class="g2">
+<div class="card"><div class="title">Multi-Vendor Comparison</div><div id="vComp" style="max-height:520px;overflow-y:auto"></div></div>
+<div class="card"><div class="title">Vendor Summary</div><div style="height:340px"><canvas id="cVend"></canvas></div></div>
+</div></div>
+
+<div class="sec" id="sec-alerts">
+<div class="g2">
+<div class="card"><div class="title">&#128680; Active Alerts</div><div class="ib">Set threshold per ingredient. Alerts fire when avg price crosses it.</div><div id="alertList"></div></div>
+<div class="card"><div class="title">&#128200; Stock-Up Recommendations</div><div class="ib">Ingredients near their lowest recorded price = best time to buy!</div><div id="stockRec"></div></div>
+</div>
+<div class="card"><div class="title">&#128197; Seasonal Patterns</div><div class="ib">Based on price history. Red = prices usually rise. Green = usually drop.</div><div id="seasonBox"></div></div>
+</div>
+
+<div class="sec" id="sec-history">
+<div class="card">
+<div style="display:flex;justify-content:space-between;margin-bottom:12px"><div class="title" style="margin:0">Price History Log</div><span class="badge ba" id="histCount"></span></div>
+<div class="ib">Every price edit is auto-logged. Shared across your whole team. Select ingredients below to chart.</div>
+<div style="height:250px;margin-bottom:12px"><canvas id="cHist"></canvas></div>
+<div id="histChips" style="margin-bottom:12px"></div>
+<div style="max-height:380px;overflow-y:auto"><table><thead><tr><th>Date</th><th>Ingredient</th><th>Vendor</th><th>Old</th><th>New</th><th>Change</th></tr></thead><tbody id="histTB"></tbody></table></div>
+</div></div>
+</div>
+
+<script>
+var ingredients=[],recipes=[],selR=0,eIid=null,eRid=null,charts={},histSel=[],saveTimeout=null;
+var PC=["#0F7A6B","#2B6CB0","#B7791F","#C53030","#6B46C1","#D53F8C","#0D9668","#DD6B20","#2C7A7B","#805AD5","#D69E2E","#3182CE","#38A169","#E53E3E"];
+var CC={Fresh:"#0D9668",Dairy:"#2B6CB0",Spices:"#B7791F",Grains:"#6B46C1",Nuts:"#D53F8C",Herbs:"#2C7A7B","Dry Fruits":"#DD6B20",Dehydrated:"#805AD5"};
+
+function gi(id){return ingredients.find(function(x){return x.id===id})}
+function gp(id){var i=gi(id);if(!i)return 0;var s=0;i.v.forEach(function(v){s+=v.p});return s/i.v.length}
+function gIP(iid){var r=recipes.find(function(x){return x.inter===iid});if(!r)return gp(iid);var b=parseFloat(r.b)||1,t=0;r.i.forEach(function(it){t+=gp(it.d)*it.q});return t/b}
+function ep(id){var r=recipes.find(function(x){return x.inter===id});return r?gIP(id):gp(id)}
+function fmt(n){return "\u20B9"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmtS(n){return n>=100000?"\u20B9"+(n/100000).toFixed(1)+"L":n>=1000?"\u20B9"+(n/1000).toFixed(1)+"K":fmt(n)}
+function today(){return new Date().toISOString().split("T")[0]}
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+
+/* AUTO-SAVE TO SERVER */
+function autoSave(){
+  if(saveTimeout)clearTimeout(saveTimeout);
+  var el=document.getElementById("saveStatus");el.textContent="\u23F3 Saving...";el.style.color="var(--amber)";el.className="ss saving";
+  saveTimeout=setTimeout(function(){
+    fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ingredients:ingredients,recipes:recipes})})
+    .then(function(r){return r.json()}).then(function(d){
+      el.textContent="\u2705 Saved "+new Date().toLocaleTimeString();el.style.color="var(--green)";el.className="ss";
+    }).then(function(r){if(r.status===401){window.location.href="/login";return null}return r}).catch(function(e){el.textContent="\u274C Save failed";el.style.color="var(--red)";el.className="ss"});
+  },600);
+}
+
+/* LOAD FROM SERVER */
+function loadFromServer(){
+  fetch("/api/data").then(function(r){if(r.status===401){window.location.href="/login";return null}return r.json()}).then(function(d){
+    if(d.ingredients)ingredients=d.ingredients;
+    if(d.recipes)recipes=d.recipes;
+    var el=document.getElementById("saveStatus");
+    el.textContent="\u2705 Loaded";el.style.color="var(--green)";el.className="ss";
+    render();
+  }).catch(function(e){
+    document.getElementById("saveStatus").textContent="\u274C Load failed";
+  });
+}
+
+function resetAll(){if(!confirm("Reset ALL data to defaults?"))return;
+  fetch("/api/reset",{method:"POST"}).then(function(){loadFromServer()});
+}
+
+function calcR(){return recipes.map(function(r){var cc=0;
+  var ic=r.i.map(function(it){var c=ep(it.d),ing=gi(it.d),cost=c*it.q;cc+=cost;var isI=!!recipes.find(function(rx){return rx.inter===it.d});
+    return{iid:it.d,name:ing?ing.n:"?",cat:ing?ing.c:"",vendors:isI?"In-house":(ing?ing.v.map(function(v){return v.n}).join(", "):"--"),vCount:isI?0:(ing?ing.v.length:0),qty:it.q,cost:cost,rate:c,isInter:isI}});
+  return{id:r.id,n:r.n,b:r.b,inter:r.inter||0,items:ic,totalCost:cc}})}
+
+/* INGREDIENT CRUD */
+function oAI(){eIid=null;document.getElementById("iMT").textContent="Add Ingredient";document.getElementById("iSB").textContent="Add";document.getElementById("iN").value="";document.getElementById("iC").value="Fresh";document.getElementById("iTh").value="0";document.getElementById("iVR").innerHTML="";aIVR();document.getElementById("iM").classList.remove("hidden")}
+function oEI(id){var ing=gi(id);if(!ing)return;eIid=id;document.getElementById("iMT").textContent="Edit Ingredient";document.getElementById("iSB").textContent="Save";document.getElementById("iN").value=ing.n;document.getElementById("iC").value=ing.c;document.getElementById("iTh").value=ing.th||0;document.getElementById("iVR").innerHTML="";ing.v.forEach(function(v){aIVR(v.n,v.p)});document.getElementById("iM").classList.remove("hidden")}
+function cIM(){document.getElementById("iM").classList.add("hidden")}
+function aIVR(nm,pr){var d=document.createElement("div");d.style.cssText="display:flex;gap:6px;margin-bottom:6px;align-items:center";
+var i1=document.createElement("input");i1.className="fi";i1.placeholder="Vendor";i1.value=nm||"";i1.style.flex="1";
+var i2=document.createElement("input");i2.className="fi";i2.type="number";i2.placeholder="\u20B9 Price/kg";i2.value=pr||"";i2.style.width="110px";
+var bt=document.createElement("button");bt.style.cssText="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px";bt.innerHTML="&#10005;";bt.onclick=function(){d.remove()};
+d.appendChild(i1);d.appendChild(i2);d.appendChild(bt);document.getElementById("iVR").appendChild(d)}
+function sI(){var nm=document.getElementById("iN").value.trim(),cat=document.getElementById("iC").value,th=parseFloat(document.getElementById("iTh").value)||0;
+var rows=document.getElementById("iVR").children,vs=[];
+for(var r=0;r<rows.length;r++){var inp=rows[r].querySelectorAll("input");var vn=inp[0].value.trim(),vp=parseFloat(inp[1].value);if(vn&&vp)vs.push({n:vn,p:vp})}
+if(!nm||vs.length===0){alert("Need name + vendor.");return}
+if(eIid!==null){var ing=gi(eIid);if(ing){
+  vs.forEach(function(nv,vi){var oldP=(ing.v[vi]||{}).p||0;if(oldP!==nv.p){if(!ing.hist)ing.hist=[];ing.hist.push({date:today(),vendor:nv.n,oldP:oldP,newP:nv.p})}});
+  ing.n=nm;ing.c=cat;ing.th=th;ing.v=vs}}
+else{var nid=Math.max.apply(null,[0].concat(ingredients.map(function(i){return i.id})))+1;
+  ingredients.push({id:nid,n:nm,v:vs,c:cat,th:th,hist:[]})}
+cIM();autoSave();render()}
+function dI(id){if(!confirm("Delete this ingredient?"))return;ingredients=ingredients.filter(function(i){return i.id!==id});recipes.forEach(function(r){r.i=r.i.filter(function(it){return it.d!==id})});autoSave();render()}
+
+/* RECIPE CRUD */
+function oAR(){eRid=null;document.getElementById("rMT").textContent="Add Recipe";document.getElementById("rSB").textContent="Add";document.getElementById("rN").value="";document.getElementById("rB").value="";document.getElementById("rInt").value="0";document.getElementById("rIR").innerHTML="";aRIR();uRE();document.getElementById("rM").classList.remove("hidden")}
+function oER(id){var rec=recipes.find(function(r){return r.id===id});if(!rec)return;eRid=id;document.getElementById("rMT").textContent="Edit Recipe";document.getElementById("rSB").textContent="Save";document.getElementById("rN").value=rec.n;document.getElementById("rB").value=rec.b;document.getElementById("rInt").value=rec.inter||0;document.getElementById("rIR").innerHTML="";rec.i.forEach(function(it){aRIR(it.d,it.q)});uRE();document.getElementById("rM").classList.remove("hidden")}
+function cRM(){document.getElementById("rM").classList.add("hidden")}
+function aRIR(iid,qty){var d=document.createElement("div");d.style.cssText="display:flex;gap:6px;margin-bottom:6px;align-items:center";
+var sel=document.createElement("select");sel.className="fs";sel.style.flex="1";sel.onchange=uRE;
+var o0=document.createElement("option");o0.value="";o0.textContent="-- Select --";sel.appendChild(o0);
+ingredients.slice().sort(function(a,b){return a.n.localeCompare(b.n)}).forEach(function(ing){var o=document.createElement("option");o.value=ing.id;o.textContent=ing.n+" ("+ing.c+") \u20B9"+ep(ing.id).toFixed(0)+"/kg";if(ing.id==iid)o.selected=true;sel.appendChild(o)});
+var inp=document.createElement("input");inp.className="fi";inp.type="number";inp.placeholder="Qty kg";inp.value=qty||"";inp.style.width="90px";inp.oninput=uRE;
+var sp=document.createElement("span");sp.className="mono";sp.style.cssText="font-size:10px;color:var(--accent);min-width:60px";
+var bt=document.createElement("button");bt.style.cssText="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px";bt.innerHTML="&#10005;";bt.onclick=function(){d.remove();uRE()};
+d.appendChild(sel);d.appendChild(inp);d.appendChild(sp);d.appendChild(bt);document.getElementById("rIR").appendChild(d);uRE()}
+function uRE(){var rows=document.getElementById("rIR").children,total=0,cnt=0;
+for(var r=0;r<rows.length;r++){var s=rows[r].querySelector("select"),inp=rows[r].querySelector("input[type=number]"),sp=rows[r].querySelector("span.mono");
+var iid=parseInt(s?s.value:0),qty=parseFloat(inp?inp.value:0)||0;if(iid&&qty){total+=ep(iid)*qty;cnt++;if(sp)sp.textContent=fmt(ep(iid)*qty)}else{if(sp)sp.textContent=""}}
+var est=document.getElementById("rEst");if(cnt>0){est.classList.remove("hidden");est.style.display="flex";document.getElementById("rEV").textContent=fmt(total)}else{est.classList.add("hidden");est.style.display="none"}}
+function sR(){var nm=document.getElementById("rN").value.trim(),batch=document.getElementById("rB").value.trim(),inter=parseInt(document.getElementById("rInt").value)||0;
+var rows=document.getElementById("rIR").children,items=[];
+for(var r=0;r<rows.length;r++){var s=rows[r].querySelector("select"),inp=rows[r].querySelector("input[type=number]");var iid=parseInt(s?s.value:0),qty=parseFloat(inp?inp.value:0);if(iid&&qty)items.push({d:iid,q:qty})}
+if(!nm||items.length===0){alert("Need name + ingredients.");return}
+if(eRid!==null){var rec=recipes.find(function(r){return r.id===eRid});if(rec){rec.n=nm;rec.b=batch;rec.inter=inter;rec.i=items}}
+else{var nid=Math.max.apply(null,[0].concat(recipes.map(function(r){return r.id})))+1;recipes.push({id:nid,n:nm,b:batch,inter:inter,i:items})}
+cRM();autoSave();render()}
+function dR(id){if(!confirm("Delete this recipe?"))return;recipes=recipes.filter(function(r){return r.id!==id});if(selR>=recipes.length)selR=Math.max(0,recipes.length-1);autoSave();render()}
+
+function ePr(el,iid,vi){var ing=gi(iid);var c=ing.v[vi].p;var inp=document.createElement("input");inp.className="ei";inp.type="number";inp.value=c;
+inp.onblur=function(){var nv=parseFloat(inp.value)||0;if(nv!==c){if(!ing.hist)ing.hist=[];ing.hist.push({date:today(),vendor:ing.v[vi].n,oldP:c,newP:nv})}ing.v[vi].p=parseFloat(inp.value)||0;autoSave();render()};
+inp.onkeydown=function(e){if(e.key==="Enter")inp.blur()};el.replaceWith(inp);inp.focus()}
+
+function sT(t){document.querySelectorAll(".sec").forEach(function(s){s.classList.remove("active")});var el=document.getElementById("sec-"+t);if(el)el.classList.add("active");
+document.querySelectorAll(".tab").forEach(function(b){b.classList.remove("active");var txt=b.textContent.toLowerCase();
+if((t==="overview"&&txt.indexOf("overview")>=0)||(t==="recipes"&&txt.indexOf("recipe")>=0)||(t==="ingredients"&&txt.indexOf("ingredient")>=0)||(t==="vendors"&&txt.indexOf("vendor")>=0)||(t==="alerts"&&txt.indexOf("alert")>=0)||(t==="history"&&txt.indexOf("history")>=0))b.classList.add("active")});render()}
+
+function toggleHist(id){if(histSel.indexOf(id)>=0)histSel=histSel.filter(function(x){return x!==id});else histSel=histSel.concat([id]).slice(-6);renderHist()}
+
+function render(){
+  var rc=calcR();var finRc=rc.filter(function(r){return !r.inter});
+  var totC=0;finRc.forEach(function(r){totC+=r.totalCost});
+  var vs=new Set();ingredients.forEach(function(i){i.v.forEach(function(v){vs.add(v.n)})});
+  var multiV=ingredients.filter(function(i){return i.v.length>1}).length;
+  var alertCnt=ingredients.filter(function(i){return i.th>0&&ep(i.id)>=i.th}).length;
+  var totalH=0;ingredients.forEach(function(i){totalH+=(i.hist||[]).length});
+  document.getElementById("hSub").textContent=recipes.length+" Recipes \u00B7 "+ingredients.length+" Ingredients \u00B7 "+vs.size+" Vendors"+(totalH>0?" \u00B7 "+totalH+" price records":"");
+
+  var kh="";
+  [{i:"\uD83D\uDCE6",l:"Total COGS (Final)",v:fmtS(totC),s:finRc.length+" recipes",bg:"var(--accentBg)"},
+   {i:"\uD83E\uDDC2",l:"Ingredients",v:String(ingredients.length),s:multiV+" multi-vendor",bg:"var(--purpleBg)"},
+   {i:"\uD83C\uDFED",l:"Vendors",v:String(vs.size),s:"Suppliers",bg:"var(--blueBg)"},
+   {i:"\uD83D\uDD14",l:"Alerts",v:String(alertCnt),s:alertCnt>0?alertCnt+" above threshold":"All clear",bg:alertCnt>0?"var(--redBg)":"var(--greenBg)"}
+  ].forEach(function(k){kh+='<div class="card"><div class="kpi"><div class="ki" style="background:'+k.bg+'">'+k.i+'</div><div><div class="kl">'+k.l+'</div><div class="kv">'+k.v+'</div><div class="ks">'+k.s+'</div></div></div></div>'});
+  document.getElementById("kR").innerHTML=kh;
+
+  dc("bar");charts.bar=new Chart(document.getElementById("cBar"),{type:"bar",data:{labels:finRc.map(function(r){return r.n.length>16?r.n.slice(0,16)+"\u2026":r.n}),datasets:[{label:"COGS",data:finRc.map(function(r){return Math.round(r.totalCost)}),backgroundColor:"#0F7A6B"}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return fmtS(v)}}}}}});
+  dc("pie");charts.pie=new Chart(document.getElementById("cPie"),{type:"doughnut",data:{labels:finRc.map(function(r){return r.n.length>14?r.n.slice(0,14)+"\u2026":r.n}),datasets:[{data:finRc.map(function(r){return Math.round(r.totalCost)}),backgroundColor:PC}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{font:{size:9},boxWidth:10}}}}});
+  var cats={};ingredients.forEach(function(i){if(!cats[i.c])cats[i.c]={n:i.c,t:0,cnt:0};cats[i.c].t+=ep(i.id);cats[i.c].cnt++});var catArr=Object.values(cats).sort(function(a,b){return b.t-a.t});
+  dc("cat");charts.cat=new Chart(document.getElementById("cCat"),{type:"doughnut",data:{labels:catArr.map(function(c){return c.n+" ("+c.cnt+")"}),datasets:[{data:catArr.map(function(c){return Math.round(c.t)}),backgroundColor:catArr.map(function(c){return CC[c.n]||"#999"})}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"right",labels:{font:{size:9},boxWidth:10}}}}});
+
+  var oh="";rc.forEach(function(r,i){var isI=!!r.inter;
+    oh+='<div class="card rc" style="'+(isI?"border-left:3px solid var(--amber)":"")+'" onclick="selR='+i+';sT(\'recipes\')"><div style="font-size:12px;font-weight:700;margin-bottom:4px">'+r.n+(isI?' <span class="badge bw" style="font-size:8px">INTERMEDIATE</span>':"")+'</div><div class="mono" style="font-size:17px;font-weight:700;color:'+(isI?"var(--amber)":"var(--accent)")+'">'+fmt(r.totalCost)+'</div>'+(isI?'<div style="font-size:9px;color:var(--amber);margin-top:2px">\u20B9'+(r.totalCost/(parseFloat(r.b)||1)).toFixed(2)+'/kg</div>':'')+'<div style="font-size:10px;color:var(--t3);margin-top:3px">'+r.items.length+' items \u00B7 '+r.b+'</div></div>'});
+  document.getElementById("oCards").innerHTML=oh;
+  renderRecDetail(rc);renderIng();renderVend();renderAlerts();renderHist();
+}
+
+function renderRecDetail(rc){var s=rc[selR];if(!s)return;var isI=!!s.inter;
+var bh="";recipes.forEach(function(r,i){var ri=!!r.inter;bh+='<button class="rb'+(selR===i?" active":"")+'" onclick="selR='+i+';render()" style="'+(ri?"border-style:dashed":"")+'">'+r.n+(ri?" \u2699":"")+'</button>'});
+bh+=' <button class="btn bp1 bs" onclick="oAR()" style="margin-left:6px">+ New</button> <button class="btn bs" onclick="oER('+recipes[selR].id+')">&#9999;&#65039;</button> <button class="btn bd1 bs" onclick="dR('+recipes[selR].id+')">&#128465;</button>';
+document.getElementById("rBtns").innerHTML=bh;
+document.getElementById("bT").textContent=s.n+(isI?" (Intermediate)":"");
+document.getElementById("bS").textContent="Batch: "+s.b+" \u00B7 "+s.items.length+" items"+(isI?" \u00B7 \u20B9"+(s.totalCost/(parseFloat(s.b)||1)).toFixed(2)+"/kg":"");
+document.getElementById("bC").textContent=fmt(s.totalCost);
+var tb="";s.items.forEach(function(it){var pct=s.totalCost>0?(it.cost/s.totalCost*100):0;var cc=CC[it.cat]||"#0F7A6B";
+  tb+='<tr><td style="font-weight:600">'+it.name+(it.isInter?' <span class="badge bw" style="font-size:8px">RECIPE</span>':"")+'</td><td><span class="badge" style="background:'+cc+'15;color:'+cc+'">'+it.cat+'</span></td><td style="font-size:10px;color:'+(it.isInter?"var(--amber)":"var(--t2)")+'">'+(it.isInter?"\u2699 In-house":it.vendors)+'</td><td class="mono">'+it.qty+'</td><td class="mono" style="color:var(--accent)">\u20B9'+it.rate.toFixed(2)+'</td><td class="mono" style="font-weight:600">'+fmt(it.cost)+'</td><td><div style="display:flex;align-items:center;gap:4"><div style="width:40px;height:4px;border-radius:2px;background:var(--s3)"><div style="width:'+Math.min(pct,100)+'%;height:100%;border-radius:2px;background:var(--accent)"></div></div><span class="mono" style="font-size:9px;color:var(--accent)">'+pct.toFixed(1)+'%</span></div></td></tr>'});
+if(isI){var il=gi(s.inter);tb+='<tr><td colspan="7" style="padding:10px;background:var(--amberBg);color:var(--amber);font-size:11px;font-weight:600">\u2699 Intermediate. Cost/kg feeds into "'+(il?il.n:"?")+'". Not in total COGS.</td></tr>'}
+document.getElementById("bBody").innerHTML=tb;
+dc("comp");charts.comp=new Chart(document.getElementById("cComp"),{type:"doughnut",data:{labels:s.items.map(function(it){return it.name}),datasets:[{data:s.items.map(function(it){return Math.round(it.cost)}),backgroundColor:PC}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{font:{size:8},boxWidth:8}}}}});
+var sorted=s.items.slice().sort(function(a,b){return b.cost-a.cost}).slice(0,6);var sh="";
+sorted.forEach(function(it){var impact=it.rate*it.qty*0.1;var pct=s.totalCost>0?(impact/s.totalCost*100):0;
+sh+='<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px"><span style="color:var(--t2)">'+it.name+'</span><span class="mono" style="color:var(--amber);font-size:10px">+'+fmt(impact)+' ('+pct.toFixed(1)+'%)</span></div><div style="width:100%;height:4px;border-radius:2px;background:var(--s3)"><div style="width:'+Math.min(pct*5,100)+'%;height:100%;border-radius:2px;background:var(--amber)"></div></div></div>'});
+document.getElementById("sensList").innerHTML=sh}
+
+function renderIng(){var sv=(document.getElementById("iSrch")||{}).value||"";sv=sv.toLowerCase();
+document.getElementById("iCount").textContent=ingredients.length+" items";
+var tb="";ingredients.filter(function(i){return !sv||i.n.toLowerCase().indexOf(sv)>=0||i.c.toLowerCase().indexOf(sv)>=0}).forEach(function(ing){
+  var isI=!!recipes.find(function(r){return r.inter===ing.id});var eff=ep(ing.id);var avg=gp(ing.id);
+  var used=recipes.filter(function(r){return r.i.some(function(it){return it.d===ing.id})}).length;var cc=CC[ing.c]||"#0F7A6B";var overTh=ing.th>0&&eff>=ing.th;
+  var vc="";if(isI){vc='<span style="font-size:10px;padding:3px 8px;border-radius:6px;border:1px dashed var(--amber);background:var(--amberBg);color:var(--amber);font-weight:600">\u2699 In-house</span>'}
+  else{ing.v.forEach(function(v,vi){vc+='<div style="display:inline-flex;align-items:center;gap:3px;margin:2px;padding:2px 7px;border-radius:6px;border:1px solid var(--bdr);background:var(--s2);font-size:10px"><span style="color:var(--t2)">'+v.n+'</span><span class="ed" onclick="ePr(this,'+ing.id+','+vi+')">\u20B9'+v.p+'</span></div>'})}
+  var pc;if(isI){pc='<span class="mono" style="font-size:12px;font-weight:700;color:var(--amber)">\u20B9'+eff.toFixed(2)+'</span><div style="font-size:9px;color:var(--amber)">recipe cost</div>'}
+  else{pc='<span class="mono" style="font-size:12px;font-weight:700;color:var(--accent)">\u20B9'+avg.toFixed(2)+'</span>'+(ing.v.length>1?'<div style="font-size:9px;color:var(--t3)">avg of '+ing.v.length+'</div>':"")}
+  var thC=ing.th>0?'<span class="mono" style="font-size:10px;color:'+(overTh?"var(--red)":"var(--green)")+'">\u20B9'+ing.th+(overTh?" \u26A0":"")+'</span>':'<span style="font-size:10px;color:var(--t3)">\u2014</span>';
+  tb+='<tr style="'+(overTh?"background:var(--redBg)":"")+'"><td class="mono" style="font-size:10px;color:var(--t3)">'+ing.id+'</td><td style="font-weight:600">'+ing.n+(isI?' <span class="badge bw" style="font-size:8px">RECIPE</span>':"")+'</td><td><span class="badge" style="background:'+cc+'15;color:'+cc+'">'+ing.c+'</span></td><td>'+vc+'</td><td>'+pc+'</td><td>'+thC+'</td><td class="mono" style="color:var(--purple)">'+used+'</td><td><button class="ai" onclick="oEI('+ing.id+')">&#9999;&#65039;</button><button class="ai" onclick="dI('+ing.id+')">&#128465;</button></td></tr>'});
+document.getElementById("iTB").innerHTML=tb}
+
+function renderVend(){var multi=ingredients.filter(function(i){return i.v.length>1});
+var vh="";multi.forEach(function(ing){var ps=ing.v.map(function(v){return v.p});
+var mn=Math.min.apply(null,ps),mx=Math.max.apply(null,ps),sp=mn>0?((mx-mn)/mn*100):0;
+vh+='<div style="padding:10px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:600;font-size:12px">'+ing.n+'</span><span class="badge '+(sp>5?"bw":"bg")+'">Spread '+sp.toFixed(1)+'%</span></div><div style="display:flex;gap:6px">';
+ing.v.forEach(function(v){vh+='<div style="flex:1;padding:6px;border-radius:7px;border:1px solid var(--bdr);text-align:center"><div style="font-size:9px;color:var(--t3);font-weight:600">'+v.n+'</div><div class="mono" style="font-size:13px;font-weight:700;color:'+(v.p===mn?"var(--green)":v.p===mx?"var(--red)":"var(--t1)")+'">\u20B9'+v.p+'</div>'+(v.p===mn?'<div style="font-size:8px;color:var(--green);font-weight:700">LOWEST</div>':'')+'</div>'});
+vh+='</div></div>'});document.getElementById("vComp").innerHTML=vh;
+var vm={};ingredients.forEach(function(i){i.v.forEach(function(v){if(!vm[v.n])vm[v.n]=0;vm[v.n]++})});
+var va=Object.entries(vm).sort(function(a,b){return b[1]-a[1]}).slice(0,15);
+dc("vend");charts.vend=new Chart(document.getElementById("cVend"),{type:"bar",data:{labels:va.map(function(v){return v[0]}),datasets:[{label:"Items",data:va.map(function(v){return v[1]}),backgroundColor:PC}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}})}
+
+function renderAlerts(){
+  var alerts=ingredients.filter(function(i){return i.th>0}).map(function(i){var eff=ep(i.id);return{name:i.n,cat:i.c,th:i.th,price:eff,over:eff>=i.th,pct:i.th>0?((eff-i.th)/i.th*100):0}}).sort(function(a,b){return b.pct-a.pct});
+  var ah="";if(alerts.length===0){ah='<div style="padding:16px;text-align:center;color:var(--t3)">No thresholds set.</div>'}
+  else{alerts.forEach(function(a){var cls=a.over?"background:var(--redBg);border:1px solid #FCBFBF":(a.pct>-10?"background:var(--amberBg);border:1px solid #FDE68A":"background:var(--greenBg);border:1px solid #A7F3D0");
+    ah+='<div style="padding:8px;border-radius:7px;margin-bottom:5px;display:flex;align-items:center;gap:8px;font-size:12px;'+cls+'"><span style="font-size:14px">'+(a.over?"\u26A0":a.pct>-10?"\u23F3":"\u2705")+'</span><div style="flex:1"><strong>'+a.name+'</strong></div><span class="mono" style="font-size:10px">\u20B9'+a.price.toFixed(0)+' / \u20B9'+a.th+'</span><span class="badge '+(a.over?"br":"bg")+'">'+(a.over?"ABOVE +"+a.pct.toFixed(0)+"%":"OK")+'</span></div>'})}
+  document.getElementById("alertList").innerHTML=ah;
+
+  var recs=ingredients.filter(function(i){return(i.hist||[]).length>=2}).map(function(i){
+    var allP=i.hist.map(function(h){return h.newP});allP.push(ep(i.id));
+    var mn=Math.min.apply(null,allP),mx=Math.max.apply(null,allP),cur=ep(i.id),rng=mx-mn,pfl=rng>0?((cur-mn)/rng*100):50;
+    return{name:i.n,cur:cur,mn:mn,mx:mx,pfl:pfl,cnt:i.hist.length}}).sort(function(a,b){return a.pfl-b.pfl});
+  var sh="";if(recs.length===0){sh='<div style="padding:16px;text-align:center;color:var(--t3)">Need 2+ price changes per ingredient.</div>'}
+  else{recs.slice(0,10).forEach(function(r){var col=r.pfl<=20?"var(--green)":r.pfl<=50?"var(--amber)":"var(--red)";
+    var label=r.pfl<=20?"\uD83D\uDFE2 STOCK UP":r.pfl<=50?"\uD83D\uDFE1 Fair":"\uD83D\uDD34 Peak";
+    sh+='<div style="padding:8px 0;border-bottom:1px solid var(--bdr)"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><strong>'+r.name+'</strong><span style="font-size:11px;color:'+col+';font-weight:700">'+label+'</span></div><div style="display:flex;gap:12px;font-size:10px;color:var(--t2)"><span>Now \u20B9'+r.cur.toFixed(0)+'</span><span style="color:var(--green)">Low \u20B9'+r.mn.toFixed(0)+'</span><span style="color:var(--red)">High \u20B9'+r.mx.toFixed(0)+'</span></div><div style="width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));margin-top:4px;position:relative"><div style="position:absolute;left:'+r.pfl+'%;top:-3px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid '+col+';transform:translateX(-50%)"></div></div></div>'})}
+  document.getElementById("stockRec").innerHTML=sh;
+
+  var mMap={};ingredients.forEach(function(i){(i.hist||[]).forEach(function(h){
+    var m=h.date?h.date.substring(5,7):"";if(!m)return;if(!mMap[m])mMap[m]={r:0,d:0,t:0};mMap[m].t++;if(h.newP>h.oldP)mMap[m].r++;else if(h.newP<h.oldP)mMap[m].d++})});
+  var mN={"01":"Jan","02":"Feb","03":"Mar","04":"Apr","05":"May","06":"Jun","07":"Jul","08":"Aug","09":"Sep","10":"Oct","11":"Nov","12":"Dec"};
+  var sb="";var mK=Object.keys(mMap).sort();
+  if(mK.length===0){sb='<div style="padding:16px;text-align:center;color:var(--t3)">Patterns emerge after months of data.</div>'}
+  else{sb='<div style="display:flex;gap:8px;flex-wrap:wrap">';mK.forEach(function(m){var d=mMap[m];var rP=d.t>0?(d.r/d.t*100):0;
+    var bg=rP>60?"var(--redBg)":rP>40?"var(--amberBg)":"var(--greenBg)";var col=rP>60?"var(--red)":rP>40?"var(--amber)":"var(--green)";
+    sb+='<div style="padding:10px;border-radius:9px;background:'+bg+';text-align:center;min-width:75px"><div style="font-weight:700;font-size:13px;color:'+col+'">'+(mN[m]||m)+'</div><div style="font-size:9px;color:var(--t2);margin-top:3px">'+d.r+'\u2191 / '+d.d+'\u2193</div></div>'});sb+='</div>'}
+  document.getElementById("seasonBox").innerHTML=sb}
+
+function renderHist(){
+  var allH=[];ingredients.forEach(function(i){(i.hist||[]).forEach(function(h){allH.push({date:h.date,id:i.id,name:i.n,vendor:h.vendor,oldP:h.oldP,newP:h.newP,chg:h.newP-h.oldP})})});
+  allH.sort(function(a,b){return b.date>a.date?1:b.date<a.date?-1:0});
+  document.getElementById("histCount").textContent=allH.length+" records";
+
+  if(histSel.length>0||allH.length>0){
+    var selIds=histSel.length>0?histSel:ingredients.filter(function(i){return(i.hist||[]).length>0}).slice(0,3).map(function(i){return i.id});
+    var datasets=selIds.map(function(iid,idx){var ing=gi(iid);if(!ing)return null;
+      var pts=(ing.hist||[]).map(function(h){return{x:h.date,y:h.newP}});
+      return{label:ing.n,data:pts,borderColor:PC[idx%PC.length],borderWidth:2,tension:.3,pointRadius:3,fill:false}}).filter(Boolean);
+    dc("hist");if(datasets.length>0&&datasets.some(function(d){return d.data.length>0})){
+      charts.hist=new Chart(document.getElementById("cHist"),{type:"line",data:{datasets:datasets},options:{responsive:true,maintainAspectRatio:false,scales:{x:{type:"category"},y:{ticks:{callback:function(v){return "\u20B9"+v}}}},plugins:{legend:{position:"top",labels:{font:{size:10}}}}}});
+    }
+  }else{dc("hist")}
+
+  var ch="";ingredients.filter(function(i){return(i.hist||[]).length>0}).forEach(function(i){
+    ch+='<span class="chip'+(histSel.indexOf(i.id)>=0?" active":"")+'" onclick="toggleHist('+i.id+')">'+i.n+' ('+i.hist.length+')</span>'});
+  document.getElementById("histChips").innerHTML=ch||'<div style="color:var(--t3);font-size:11px;padding:6px">No history yet.</div>';
+
+  var tb="";allH.slice(0,50).forEach(function(h){var pct=h.oldP>0?((h.chg/h.oldP)*100):0;
+    tb+='<tr><td class="mono" style="font-size:10px">'+h.date+'</td><td style="font-weight:600">'+h.name+'</td><td style="font-size:10px;color:var(--t2)">'+h.vendor+'</td><td class="mono">\u20B9'+h.oldP+'</td><td class="mono" style="font-weight:600">\u20B9'+h.newP+'</td><td><span class="badge '+(h.chg>0?"br":"bg")+'">'+(h.chg>0?"\u25B2":"\u25BC")+' \u20B9'+Math.abs(h.chg).toFixed(0)+' ('+Math.abs(pct).toFixed(1)+'%)</span></td></tr>'});
+  document.getElementById("histTB").innerHTML=tb||'<tr><td colspan="6" style="text-align:center;color:var(--t3);padding:16px">No changes logged yet.</td></tr>'}
+
+// INIT
+loadFromServer();
+</script>
+</body>
+</html>
